@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>position-tryを使ってみた</title>
+  <style>
+    /*
+      ここで紹介するもの
+      ・position-area
+      ・position-try（position-try-fallbacks）
+      ・position-try-order
+      ・position-visibility
+      ・@position-try
+      これでanchorは完璧！！
+    */
+    .container {
+      margin: 70px;
+      width: 300px;
+      aspect-ratio: 1;
+      border: solid;
+      position: relative;
+    }
+    .resize {
+      position: absolute;
+      /* 今回移動可能な領域で申し分なく移動させるために余裕を持たせる（スクロール気にせず済むように隠す） */
+      top: -150px;
+      left: -150px;
+      width: 300px;
+      height: 300px;
+      overflow: auto;
+      resize: both;
+      display: grid;
+    }
+    .anchor {
+      place-self: end;
+      width: 50px;
+      height: 50px;
+      background: red;
+      anchor-name: --apple;
+    }
+    .target {
+      position: absolute;
+      position-anchor: --apple;
+      width: 60px;
+      height: 60px;
+      background: green;
+      /* 最初はleft */
+      /*
+        この要素のスクロール親を基準に、領域内に収めることが無理になったら、
+        毎回position-tryの順番でposition-areaを試す（デフォ値(今回はleft)も最初に試す）
+        6つ目以降は可能だったとしても無視（状態維持）される仕様となっている（初期値を合わせて最大6つ）
+        （今回の場合right bottomが6つ目で無視されるので、左上に持っていってもうまく動かない）
+        未指定はspan-allとして扱われる。
+        余裕のある方向にはむにゅっとなり、anchorの端まで動く。そのまま全てを外に出しても次へは切り替わらない。
+      */
+      position-area: left;
+      position-try: left bottom, --left-half, right top, right span-top , span-left bottom, right bottom;
+      /*
+        position-tryは一括指定プロパティであり、優先順を指定するposition-try-orderも設定できる。
+        position-try = <'position-try-order'>? <'position-try-fallbacks'>
+      */
+      /* position-try-order: most-height; */
+
+      /* position-tryで何も選べず状態維持になった場合に非表示にする指定 */
+      /* position-visibility: no-overflow; */
+    }
+
+    /*
+      @position-tryでオリジナルのposition-try設定を作成できる
+      position-tryプロパティ専用（position-areaでは使用できない）
+      以下のプロパティのみが使用可能
+      ・position-anchor
+      ・position-area
+      ・inset系
+      ・margin系
+      ・width, min-width, max-width
+      ・height, min-height, max-height
+      ・（inline-size, block-sizeも同様に）
+      ・place-self系
+    */
+    @position-try --left-half {
+      position-area: left;
+      width: 20px;
+      height: 80px
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="resize">
+      <div class="anchor"></div>
+    </div>
+    <div class="target"></div>
+  </div>
+</body>
+</html>
